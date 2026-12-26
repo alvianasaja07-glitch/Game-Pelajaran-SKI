@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Media Pembelajaran SKI — Dinasti Abbasiyah</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #FAF3E0;
+      color: #3E2723;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .desert-card {
+      background-color: #FFFDF7;
+      border: 2px solid #D4A373;
+      box-shadow: 0 10px 28px rgba(62, 39, 35, 0.08);
+    }
+    .btn-desert {
+      background: linear-gradient(135deg, #B85D3B 0%, #9E4728 100%);
+      color: #FAF3E0;
+      box-shadow: 0 6px 16px rgba(184, 93, 59, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn-desert:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(184, 93, 59, 0.36);
+    }
+    .btn-desert:active {
+      transform: translateY(0);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #ffffff;
+        color: #000000;
+        box-shadow: none;
+        border: none;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== 1. HALAMAN MATERI (SATU PER SATU) ==================== -->
+  <main id="screenMateri" class="flex-1 flex flex-col justify-between max-w-3xl w-full mx-auto px-4 py-6 sm:py-10">
+    <!-- Konten Materi -->
+    <div id="materiContent" class="desert-card rounded-3xl p-6 sm:p-10 mb-6"></div>
+
+    <!-- Hanya 1 Tombol Panah Besar di Bawah -->
+    <div class="flex justify-center">
+      <button id="btnNextMateri" onclick="nextMateri()" class="btn-desert w-full sm:w-auto px-10 py-4 rounded-2xl text-lg font-bold flex items-center justify-center gap-3 cursor-pointer">
+        <span id="btnNextMateriText">Lanjut ke Materi Berikutnya</span>
+        <span class="text-xl">→</span>
+      </button>
+    </div>
+  </main>
+
+  <!-- ==================== 2. HALAMAN LATIHAN SOAL (FORM SISWA) ==================== -->
+  <main id="screenStudent" class="hidden flex-1 flex items-center justify-center max-w-xl w-full mx-auto px-4 py-8">
+    <div class="desert-card rounded-3xl p-6 sm:p-10 w-full">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#F5E6C8] text-3xl mb-3 border border-[#D4A373]">🐪</div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#3E2723]">Latihan Soal</h1>
+        <p class="text-sm sm:text-base text-[#6D4C41] mt-2">
+          Isi namamu terlebih dahulu sebelum berlari di Kota Baghdad!
+        </p>
+      </div>
+
+      <form onsubmit="startGame(event)" class="space-y-4">
+        <div>
+          <label for="inputNama" class="block text-sm font-semibold text-[#5D4037] mb-1">Nama Lengkap Siswa</label>
+          <input id="inputNama" type="text" required placeholder="Contoh: Ahmad Fauzan"
+            class="w-full px-4 py-3 rounded-xl border-2 border-[#D4A373] bg-[#FAF3E0] text-[#3E2723] focus:outline-none focus:border-[#B85D3B]" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="inputKelas" class="block text-sm font-semibold text-[#5D4037] mb-1">Kelas</label>
+            <input id="inputKelas" type="text" required value="VIII-A" placeholder="Contoh: VIII-A"
+              class="w-full px-4 py-3 rounded-xl border-2 border-[#D4A373] bg-[#FAF3E0] text-[#3E2723] focus:outline-none focus:border-[#B85D3B]" />
+          </div>
+          <div>
+            <label for="inputAbsen" class="block text-sm font-semibold text-[#5D4037] mb-1">No. Absen</label>
+            <input id="inputAbsen" type="number" min="1" required placeholder="Contoh: 12"
+              class="w-full px-4 py-3 rounded-xl border-2 border-[#D4A373] bg-[#FAF3E0] text-[#3E2723] focus:outline-none focus:border-[#B85D3B]" />
+          </div>
+        </div>
+
+        <div class="bg-[#F5E6C8] border-2 border-[#D4A373] rounded-2xl p-4 text-sm text-[#5D4037]">
+          <p class="font-extrabold text-[#3E2723] mb-3 flex items-center gap-2">
+            <span>🎮</span> Tutorial Cara Bermain
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs sm:text-sm">
+            <div class="bg-[#FFFDF7] border border-[#D4A373]/70 rounded-xl p-3 text-center">
+              <div class="text-xl mb-1">⬅️ ➡️</div>
+              <p class="font-bold text-[#3E2723]">Geser Jalur</p>
+              <p class="text-[#6D4C41] mt-0.5">Tekan panah <strong>Kiri/Kanan</strong> atau <em>swipe</em> layar.</p>
+            </div>
+            <div class="bg-[#FFFDF7] border border-[#D4A373]/70 rounded-xl p-3 text-center">
+              <div class="text-xl mb-1">🪨 🐪</div>
+              <p class="font-bold text-[#3E2723]">Hindari Rintangan</p>
+              <p class="text-[#6D4C41] mt-0.5">Jika menabrak, <strong>unta akan maju mendekat</strong>.</p>
+            </div>
+            <div class="bg-[#FFFDF7] border border-[#D4A373]/70 rounded-xl p-3 text-center">
+              <div class="text-xl mb-1">🕌 📝</div>
+              <p class="font-bold text-[#3E2723]">Gerbang Kuis</p>
+              <p class="text-[#6D4C41] mt-0.5">Lewati gerbang &amp; jawab <strong>12 soal</strong> hingga akhir.</p>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-desert w-full py-4 rounded-2xl text-lg font-bold flex items-center justify-center gap-3 cursor-pointer mt-2">
+          <span>Mulai Latihan Soal</span>
+          <span class="text-xl">→</span>
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- ==================== 3. HALAMAN GAME BAGHDAD RUNNER ==================== -->
+  <section id="screenGame" class="hidden fixed inset-0 w-screen h-screen bg-[#E9CFA0] overflow-hidden">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD Atas (Tanpa Nilai & Tanpa Hati) -->
+    <div class="absolute top-3 left-3 right-3 flex items-start justify-between pointer-events-none gap-2">
+      <div class="flex flex-wrap gap-2">
+        <div class="bg-[#FFFDF7]/90 border-2 border-[#D4A373] rounded-xl px-3 py-1.5 shadow-sm">
+          <div class="text-[10px] uppercase tracking-wider font-bold text-[#8D6E63]">Soal</div>
+          <div id="hudSoal" class="text-sm sm:text-base font-extrabold text-[#3E2723]">0 / 12</div>
+        </div>
+        <div class="bg-[#FFFDF7]/90 border-2 border-[#D4A373] rounded-xl px-3 py-1.5 shadow-sm">
+          <div class="text-[10px] uppercase tracking-wider font-bold text-[#8D6E63]">Jarak Unta</div>
+          <div id="hudUnta" class="text-sm sm:text-base font-extrabold text-emerald-700">Aman</div>
+        </div>
+      </div>
+
+      <!-- Tombol Mute & Pause saja -->
+      <div class="flex gap-2 pointer-events-auto">
+        <button id="btnMute" onclick="toggleMute()" title="Suara"
+          class="w-10 h-10 rounded-xl bg-[#FFFDF7]/90 border-2 border-[#D4A373] text-[#3E2723] font-bold flex items-center justify-center shadow-sm cursor-pointer">
+          🔊
+        </button>
+        <button id="btnPause" onclick="togglePause()" title="Jeda"
+          class="w-10 h-10 rounded-xl bg-[#FFFDF7]/90 border-2 border-[#D4A373] text-[#3E2723] font-bold flex items-center justify-center shadow-sm cursor-pointer">
+          ⏸
+        </button>
+      </div>
+    </div>
+
+    <!-- Pesan Pause -->
+    <div id="pauseOverlay" class="hidden absolute inset-0 bg-[#3E2723]/55 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="desert-card rounded-3xl p-8 max-w-sm w-full text-center">
+        <h2 class="text-2xl font-extrabold text-[#3E2723] mb-2">Permainan Dijeda</h2>
+        <p class="text-sm text-[#6D4C41] mb-6">Tarik napas sejenak sebelum melanjutkan lari di Baghdad.</p>
+        <button onclick="togglePause()" class="btn-desert w-full py-3 rounded-xl font-bold cursor-pointer">
+          Lanjut Berlari →
+        </button>
+      </div>
+    </div>
+
+    <!-- Modal Kuis Saat Masuk Gerbang Besar -->
+    <div id="quizModal" class="hidden absolute inset-0 bg-[#3E2723]/65 backdrop-blur-sm flex items-center justify-center p-4 z-30">
+      <div class="desert-card rounded-3xl p-6 sm:p-8 max-w-lg w-full max-h-[92vh] overflow-y-auto">
+        <div class="flex items-center justify-between mb-3">
+          <span id="quizBadge" class="inline-block px-3 py-1 rounded-full bg-[#F5E6C8] border border-[#D4A373] text-xs font-bold text-[#8D4E2A]">
+            Soal 1 dari 12
+          </span>
+        </div>
+        <h3 id="quizQuestion" class="text-lg sm:text-xl font-bold text-[#3E2723] leading-snug mb-5"></h3>
+        <div id="quizOptions" class="space-y-3"></div>
+
+        <!-- Umpan Balik -->
+        <div id="quizFeedback" class="hidden mt-5 rounded-2xl p-4 text-sm leading-relaxed"></div>
+
+        <!-- Tombol Lanjut (Hanya muncul jika jawaban SALAH) -->
+        <button id="btnQuizNext" onclick="closeQuizAndResume()" class="hidden btn-desert w-full mt-4 py-3.5 rounded-xl font-bold flex items-center justify-center gap-2 cursor-pointer">
+          <span id="btnQuizNextText">Lanjut Berlari!</span>
+          <span>→</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. HALAMAN HASIL & REKAP NILAI AKHIR ==================== -->
+  <main id="screenResult" class="hidden flex-1 max-w-3xl w-full mx-auto px-4 py-8">
+    <div id="printArea" class="desert-card rounded-3xl p-6 sm:p-10">
+      <div class="text-center border-b-2 border-[#F5E6C8] pb-5 mb-6">
+        <div class="text-4xl mb-2">🏆</div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#3E2723]">Kartu Nilai Akhir</h1>
+        <p class="text-sm text-[#6D4C41]">Media Pembelajaran SKI SMP — Dinasti Abbasiyah</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 text-sm">
+        <div class="bg-[#FAF3E0] border border-[#D4A373] rounded-2xl p-4">
+          <div class="text-xs font-bold uppercase text-[#8D6E63] mb-1">Data Siswa</div>
+          <p class="font-bold text-[#3E2723]" id="resNama">-</p>
+          <p class="text-[#5D4037]">Kelas: <span id="resKelas">-</span> | Absen: <span id="resAbsen">-</span></p>
+        </div>
+        <div class="bg-[#FAF3E0] border border-[#D4A373] rounded-2xl p-4">
+          <div class="text-xs font-bold uppercase text-[#8D6E63] mb-1">Identitas Pengajar</div>
+          <p class="font-bold text-[#3E2723]" id="resGuru">-</p>
+          <p class="text-[#5D4037]" id="resSekolah">-</p>
+        </div>
+      </div>
+
+      <div class="bg-[#F5E6C8] border-2 border-[#D4A373] rounded-3xl p-6 text-center mb-6">
+        <div class="text-xs font-bold uppercase tracking-wider text-[#8D4E2A] mb-1">Skor Akhir</div>
+        <div id="resScore" class="text-6xl font-extrabold text-[#B85D3B]">0</div>
+        <div class="mt-2 text-sm font-semibold text-[#5D4037]">
+          Benar: <span id="resBenar" class="text-emerald-700">0</span> &nbsp;|&nbsp;
+          Salah: <span id="resSalah" class="text-rose-700">0</span> &nbsp;|&nbsp;
+          Total: 12 Soal
+        </div>
+        <div id="resPredikat" class="mt-2 inline-block px-4 py-1 rounded-full bg-[#FFFDF7] border border-[#D4A373] text-xs font-bold text-[#3E2723]">-</div>
+      </div>
+
+      <!-- Rekap Riwayat Kelas -->
+      <div class="mb-6">
+        <h3 class="text-base font-bold text-[#3E2723] mb-3">Rekap Nilai Kelas (Tersimpan di Perangkat Ini)</h3>
+        <div class="overflow-x-auto border border-[#D4A373] rounded-2xl">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-[#F5E6C8] text-[#3E2723]">
+              <tr>
+                <th class="px-4 py-2.5">No</th>
+                <th class="px-4 py-2.5">Nama</th>
+                <th class="px-4 py-2.5">Kelas</th>
+                <th class="px-4 py-2.5">Absen</th>
+                <th class="px-4 py-2.5 text-center">Nilai</th>
+              </tr>
+            </thead>
+            <tbody id="rekapTableBody" class="divide-y divide-[#F5E6C8] bg-[#FFFDF7]"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tombol Aksi Akhir -->
+      <div class="no-print flex flex-col sm:flex-row gap-3 justify-center">
+        <button onclick="window.print()" class="px-6 py-3 rounded-xl bg-[#F5E6C8] border-2 border-[#D4A373] font-bold text-[#3E2723] cursor-pointer">
+          Cetak / PDF
+        </button>
+        <button onclick="restartToStudent()" class="btn-desert px-6 py-3 rounded-xl font-bold cursor-pointer">
+          Main Lagi (Siswa Berikutnya) →
+        </button>
+        <button onclick="restartToMateri()" class="px-6 py-3 rounded-xl bg-[#FAF3E0] border-2 border-[#D4A373] font-bold text-[#5D4037] cursor-pointer">
+          Ulangi dari Materi
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // ==================== IDENTITAS PENGAJAR ====================
+    let teacherProfile = {
+      nama: localStorage.getItem('abb_guru_nama') || 'Nama Guru / Pembuat Media',
+      sekolah: localStorage.getItem('abb_guru_sekolah') || 'SMP Negeri / MTs ...',
+      mapel: localStorage.getItem('abb_guru_mapel') || 'Sejarah Kebudayaan Islam (SKI)',
+      kelas: localStorage.getItem('abb_guru_kelas') || 'Kelas VIII / Semester Genap'
+    };
+
+    // ==================== DATA MATERI (4 HALAMAN RANGKUMAN 2 KOLOM LENGKAP) ====================
+    const MATERI_PAGES = [
+      {
+        icon: '🏛️',
+        accent: 'bg-[#F5E6C8] border-[#D4A373] text-[#6D4C41]',
+        headerBg: 'bg-[#FAF3E0] border-[#D4A373]',
+        title: 'Berdirinya Dinasti Abbasiyah & Kota Baghdad',
+        subtitle: 'Sejarah singkat 750–1258 M',
+        badge: 'Materi 1 dari 4',
+        showTeacher: true,
+        html: `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm sm:text-base text-[#4E342E] leading-relaxed">
+            <div class="bg-[#FAF3E0] border-2 border-[#D4A373] rounded-2xl p-4 sm:p-5 space-y-2.5">
+              <h3 class="font-bold text-[#3E2723] text-base border-b border-[#D4A373]/60 pb-1.5 flex items-center gap-2">
+                <span>📜</span> Awal Berdiri
+              </h3>
+              <ul class="list-disc list-inside space-y-2">
+                <li>Berdiri tahun <strong>750 M</strong> setelah menggulingkan Dinasti Umayyah di Damaskus.</li>
+                <li>Didirikan oleh <strong>Abdullah al-Saffah</strong>, keturunan paman Nabi, al-Abbas.</li>
+                <li>Berkuasa sekitar <strong>5 abad</strong> dengan <strong>37 khalifah</strong> yang memimpin.</li>
+              </ul>
+            </div>
+            <div class="bg-[#F5E6C8]/65 border-2 border-[#C89B6E] rounded-2xl p-4 sm:p-5 space-y-2.5">
+              <h3 class="font-bold text-[#3E2723] text-base border-b border-[#C89B6E]/60 pb-1.5 flex items-center gap-2">
+                <span>🕌</span> Kota Baghdad
+              </h3>
+              <ul class="list-disc list-inside space-y-2">
+                <li>Dibangun oleh Khalifah <strong>Al-Manshur</strong> pada <strong>762 M</strong> di tepi Sungai Tigris.</li>
+                <li>Dijuluki <strong>Madinah al-Salam</strong> yang berarti Kota Perdamaian.</li>
+                <li>Mencapai masa keemasan pada era <strong>Harun al-Rasyid</strong> dan <strong>Al-Ma'mun</strong>.</li>
+              </ul>
+            </div>
+          </div>
+        `
+      },
+      {
+        icon: '📚',
+        accent: 'bg-[#F5E6C8] border-[#C89B6E] text-[#6D4C41]',
+        headerBg: 'bg-[#F5E6C8]/60 border-[#C89B6E]',
+        title: 'Bait al-Hikmah & Kemajuan Ilmu',
+        subtitle: 'Pusat Peradaban Dunia di Baghdad',
+        badge: 'Materi 2 dari 4',
+        showTeacher: false,
+        html: `
+          <div class="space-y-4 text-sm sm:text-base text-[#4E342E] leading-relaxed">
+            <div class="bg-[#FAF3E0] border-2 border-dashed border-[#C89B6E] rounded-2xl p-4 text-center">
+              <p class="italic text-[#3E2723]">Baghdad menjadi <strong>pusat ilmu pengetahuan dunia</strong> yang terbuka bagi penerjemahan karya Yunani, Persia, dan India ke bahasa Arab.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="bg-[#FFFDF7] border-2 border-[#D4A373] rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+                <span class="absolute top-2 right-3 text-3xl font-extrabold text-[#D4A373]/30">01</span>
+                <h3 class="font-bold text-[#3E2723] text-base mb-2 flex items-center gap-2">
+                  <span>🏛️</span> Bait al-Hikmah
+                </h3>
+                <ul class="list-disc list-inside space-y-2">
+                  <li>Dikembangkan oleh Khalifah <strong>Al-Ma'mun</strong> sebagai pusat riset &amp; perpustakaan.</li>
+                  <li>Berfungsi menerjemahkan, mengkaji, dan menyalin buku-buku ilmiah.</li>
+                  <li>Penerjemah terkenal di era ini adalah <strong>Hunayn ibn Ishaq</strong>.</li>
+                </ul>
+              </div>
+              <div class="bg-[#FFFDF7] border-2 border-[#C89B6E] rounded-2xl p-4 sm:p-5 relative overflow-hidden">
+                <span class="absolute top-2 right-3 text-3xl font-extrabold text-[#C89B6E]/30">02</span>
+                <h3 class="font-bold text-[#3E2723] text-base mb-2 flex items-center gap-2">
+                  <span>🖋️</span> Agama &amp; Sastra
+                </h3>
+                <ul class="list-disc list-inside space-y-2">
+                  <li>Berdiri madrasah besar seperti <strong>Nizhamiyyah</strong> dan <strong>Mustansiriyah</strong>.</li>
+                  <li>Lahir ulama hadits <strong>Bukhari &amp; Muslim</strong> serta <strong>4 Imam Mazhab</strong>.</li>
+                  <li>Karya sastra populer: <strong>Alf Lailah wa Lailah</strong> (Kisah 1001 Malam).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        icon: '🔬',
+        accent: 'bg-[#F5E6C8] border-[#B85D3B] text-[#6D4C41]',
+        headerBg: 'bg-[#FFFDF7] border-[#D4A373]',
+        title: 'Tokoh Ilmuwan Muslim Era Abbasiyah',
+        subtitle: 'Kontribusi Besar bagi Ilmu Dunia',
+        badge: 'Materi 3 dari 4',
+        showTeacher: false,
+        html: `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm text-[#4E342E] leading-relaxed">
+            <div class="bg-[#FAF3E0] rounded-2xl p-4 border border-[#D4A373]">
+              <div class="text-lg mb-1">🧮</div>
+              <strong>Al-Khawarizmi</strong> dikenal sebagai <strong>Bapak Aljabar</strong> dan memperkenalkan konsep angka nol.
+            </div>
+            <div class="bg-[#FAF3E0] rounded-2xl p-4 border border-[#D4A373]">
+              <div class="text-lg mb-1">🩺</div>
+              <strong>Ibnu Sina</strong> menulis <strong>Al-Qanun fi al-Tibb</strong>, rujukan utama ilmu kedokteran dunia.
+            </div>
+            <div class="bg-[#FAF3E0] rounded-2xl p-4 border border-[#D4A373]">
+              <div class="text-lg mb-1">🏥</div>
+              <strong>Al-Razi</strong> adalah dokter besar yang berhasil membedakan penyakit <strong>cacar dan campak</strong>.
+            </div>
+            <div class="bg-[#F5E6C8]/60 rounded-2xl p-4 border border-[#C89B6E]">
+              <div class="text-lg mb-1">⚗️</div>
+              <strong>Jabir Ibn Hayyan</strong> dijuluki <strong>Bapak Kimia</strong> dan menciptakan alat penyulingan <em>alembic</em>.
+            </div>
+            <div class="bg-[#F5E6C8]/60 rounded-2xl p-4 border border-[#C89B6E]">
+              <div class="text-lg mb-1">📜</div>
+              <strong>Al-Farabi</strong> mendapat gelar <strong>al-Mu'allim al-Tsani</strong> (Guru Kedua) setelah Aristoteles.
+            </div>
+            <div class="bg-[#F5E6C8]/60 rounded-2xl p-4 border border-[#C89B6E]">
+              <div class="text-lg mb-1">💡</div>
+              <strong>Al-Kindi</strong> dikenal sebagai <strong>filsuf Arab pertama</strong> yang mengkaji filsafat dan sains.
+            </div>
+          </div>
+        `
+      },
+      {
+        icon: '⚔️',
+        accent: 'bg-[#F5E6C8] border-[#9E4728] text-[#6D4C41]',
+        headerBg: 'bg-[#FAF3E0] border-[#C89B6E]',
+        title: 'Faktor Keruntuhan (1258 M)',
+        subtitle: 'Penyebab Internal dan Eksternal',
+        badge: 'Materi 4 dari 4',
+        showTeacher: false,
+        html: `
+          <div class="relative pl-6 sm:pl-8 space-y-4 text-sm sm:text-base text-[#4E342E] leading-relaxed before:content-[''] before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-[#D4A373]">
+            <div class="relative bg-[#FFFDF7] border border-[#D4A373] rounded-2xl p-4 sm:p-5">
+              <span class="absolute -left-[22px] sm:-left-[30px] top-5 w-4 h-4 rounded-full bg-[#B85D3B] border-2 border-[#FAF3E0]"></span>
+              <h3 class="font-bold text-[#3E2723] text-base mb-2 flex items-center gap-2">
+                <span>🏚️</span> Tahap 1 — Faktor Internal
+              </h3>
+              <ul class="list-disc list-inside space-y-1.5">
+                <li>Sering terjadi <strong>perebutan kekuasaan</strong> dan konflik antarkelompok.</li>
+                <li>Banyak <strong>dinasti daerah memisahkan diri</strong> dari pemerintahan pusat.</li>
+                <li>Meluasnya <strong>korupsi</strong> dan gaya hidup mewah di kalangan istana.</li>
+              </ul>
+            </div>
+            <div class="relative bg-[#FFFDF7] border border-[#D4A373] rounded-2xl p-4 sm:p-5">
+              <span class="absolute -left-[22px] sm:-left-[30px] top-5 w-4 h-4 rounded-full bg-[#6D4C41] border-2 border-[#FAF3E0]"></span>
+              <h3 class="font-bold text-[#3E2723] text-base mb-2 flex items-center gap-2">
+                <span>🛡️</span> Tahap 2 — Faktor Eksternal
+              </h3>
+              <ul class="list-disc list-inside space-y-1.5">
+                <li>Serangkaian <strong>Perang Salib</strong> yang dimulai sejak tahun <strong>1095 M</strong>.</li>
+                <li>Serangan tentara <strong>Mongol</strong> dipimpin <strong>Hulagu Khan</strong> pada <strong>1258 M</strong>.</li>
+                <li>Khalifah terakhir yang terbunuh adalah <strong>Al-Mu'tashim</strong>.</li>
+              </ul>
+            </div>
+            <div class="relative bg-[#F5E6C8] border-2 border-[#D4A373] rounded-2xl p-4 text-xs sm:text-sm text-[#3E2723]">
+              <span class="absolute -left-[22px] sm:-left-[30px] top-4 w-4 h-4 rounded-full bg-[#D4A373] border-2 border-[#FAF3E0]"></span>
+              <p><strong>💡 Hikmah Sejarah:</strong> <strong>persatuan, kejujuran pemimpin, dan semangat menuntut ilmu</strong> adalah kunci utama agar sebuah peradaban tetap kuat dan bertahan lama.</p>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    // ==================== BANK SOAL (12 SOAL) ====================
+    const QUIZ_BANK = [
+      {
+        q: 'Pada tahun berapakah Dinasti Abbasiyah resmi didirikan?',
+        opts: ['661 M', '750 M', '815 M', '1258 M'],
+        ans: 1,
+        exp: 'Dinasti Abbasiyah berdiri pada tahun 750 M setelah menggulingkan Dinasti Umayyah.'
+      },
+      {
+        q: 'Siapakah pendiri Dinasti Abbasiyah?',
+        opts: ['Harun al-Rasyid', 'Al-Manshur', 'Abdullah al-Saffah', 'Al-Ma\'mun'],
+        ans: 2,
+        exp: 'Dinasti Abbasiyah didirikan oleh Abdullah al-Saffah yang merupakan keturunan paman Nabi, al-Abbas.'
+      },
+      {
+        q: 'Kota Baghdad didirikan pada tahun 762 M oleh Khalifah...',
+        opts: ['Al-Manshur', 'Al-Mu\'tashim', 'Al-Amin', 'Abdullah al-Saffah'],
+        ans: 0,
+        exp: 'Khalifah kedua, al-Manshur, membangun Kota Baghdad di tepi Sungai Tigris pada tahun 762 M.'
+      },
+      {
+        q: 'Masa keemasan Kota Baghdad terjadi pada pemerintahan Khalifah...',
+        opts: ['Al-Saffah & Al-Manshur', 'Harun al-Rasyid & Al-Ma\'mun', 'Al-Amin & Al-Mu\'tashim', 'Abu Hanifah & Syafi\'i'],
+        ans: 1,
+        exp: 'Puncak kejayaan Baghdad berlangsung pada masa Harun al-Rasyid dan putranya al-Ma\'mun.'
+      },
+      {
+        q: 'Nama perpustakaan dan pusat penelitian terkenal yang dikembangkan Khalifah al-Ma\'mun adalah...',
+        opts: ['Madrasah Nizhamiyyah', 'Bait al-Hikmah', 'Jundishapur', 'Bab al-Kufah'],
+        ans: 1,
+        exp: 'Bait al-Hikmah (Rumah Kebijaksanaan) menjadi pusat penerjemahan dan riset ilmiah di Baghdad.'
+      },
+      {
+        q: 'Ilmuwan Muslim yang dijuluki Bapak Aljabar adalah...',
+        opts: ['Ibnu Sina', 'Jabir Ibn Hayyan', 'Al-Khawarizmi', 'Al-Farabi'],
+        ans: 2,
+        exp: 'Al-Khawarizmi menulis kitab al-Jabr wal-Muqabalah yang melahirkan istilah aljabar.'
+      },
+      {
+        q: 'Karya monumental Ibnu Sina di bidang kedokteran berjudul...',
+        opts: ['Kitab al-Kimya\'', 'Al-Qanun fi al-Tibb', 'Alf Lailah wa Lailah', 'Kitab al-Mizan'],
+        ans: 1,
+        exp: 'Al-Qanun fi al-Tibb (The Canon of Medicine) menjadi rujukan utama kedokteran hingga abad ke-17.'
+      },
+      {
+        q: 'Siapakah ilmuwan Dinasti Abbasiyah yang dijuluki Bapak Ilmu Kimia?',
+        opts: ['Jabir Ibn Hayyan', 'Al-Kindi', 'Al-Battani', 'Al-Razi'],
+        ans: 0,
+        exp: 'Jabir Ibn Hayyan memperkenalkan metode eksperimen dan alat penyulingan alembic.'
+      },
+      {
+        q: 'Al-Farabi mendapat julukan "al-Mu\'allim al-Tsani" yang artinya...',
+        opts: ['Guru Utama', 'Bapak Kedokteran', 'Guru Kedua', 'Bapak Matematika'],
+        ans: 2,
+        exp: 'Al-Farabi dijuluki Guru Kedua setelah filsuf Yunani Aristoteles.'
+      },
+      {
+        q: 'Karya sastra terkenal yang berasal dari Kota Baghdad adalah...',
+        opts: ['Al-Qanun fi al-Tibb', 'Alf Lailah wa Lailah', 'Hisab al-Jabr', 'Kitab al-Mizan'],
+        ans: 1,
+        exp: 'Alf Lailah wa Lailah (Kisah Seribu Satu Malam) merupakan karya sastra terkenal era Abbasiyah.'
+      },
+      {
+        q: 'Panglima tentara Mongol yang menghancurkan Kota Baghdad pada tahun 1258 M adalah...',
+        opts: ['Jenghis Khan', 'Hulagu Khan', 'Kubilai Khan', 'Timur Lenk'],
+        ans: 1,
+        exp: 'Hulagu Khan memimpin invasi Mongol yang membumihanguskan Baghdad pada tahun 1258 M.'
+      },
+      {
+        q: 'Khalifah terakhir Dinasti Abbasiyah yang terbunuh saat invasi Mongol adalah...',
+        opts: ['Al-Manshur', 'Al-Ma\'mun', 'Al-Mu\'tashim', 'Al-Amin'],
+        ans: 2,
+        exp: 'Khalifah al-Mu\'tashim adalah khalifah terakhir Dinasti Abbasiyah.'
+      }
+    ];
+
+    // ==================== NAVIGASI MATERI ====================
+    let currentMateriIdx = 0;
+
+    function renderMateri() {
+      const m = MATERI_PAGES[currentMateriIdx];
+      const teacherBlock = m.showTeacher ? `
+        <div class="bg-[#F5E6C8] border-2 border-[#D4A373] rounded-2xl p-4 sm:p-5 mb-6">
+          <div class="flex items-center justify-between border-b border-[#D4A373]/60 pb-2 mb-3">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#8D4E2A]">Identitas Pengajar / Pembuat Media</span>
+            <button onclick="editTeacher()" class="px-3 py-1 rounded-xl bg-[#FFFDF7] border border-[#D4A373] text-xs font-bold text-[#B85D3B] hover:bg-[#FAF3E0] cursor-pointer">
+              Ubah Identitas
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs sm:text-sm text-[#3E2723]">
+            <div><span class="text-[#6D4C41]">Nama:</span> <strong>${teacherProfile.nama}</strong></div>
+            <div><span class="text-[#6D4C41]">Sekolah:</span> <strong>${teacherProfile.sekolah}</strong></div>
+            <div><span class="text-[#6D4C41]">Mata Pelajaran:</span> <strong>${teacherProfile.mapel}</strong></div>
+            <div><span class="text-[#6D4C41]">Jenjang / Kelas:</span> <strong>${teacherProfile.kelas}</strong></div>
+          </div>
+        </div>
+      ` : '';
+
+      document.getElementById('materiContent').innerHTML = `
+        <div class="rounded-2xl border p-4 sm:p-5 mb-5 flex items-center gap-4 ${m.headerBg}">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-2xl border-2 flex items-center justify-center text-3xl sm:text-4xl shadow-sm ${m.accent}">
+            ${m.icon}
+          </div>
+          <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider border mb-1.5 ${m.accent}">${m.badge}</span>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-[#3E2723] leading-tight">${m.title}</h1>
+            <p class="text-xs sm:text-sm text-[#6D4C41] mt-0.5">${m.subtitle}</p>
+          </div>
+        </div>
+        ${teacherBlock}
+        ${m.html}
+      `;
+
+      document.getElementById('btnNextMateriText').textContent =
+        currentMateriIdx < MATERI_PAGES.length - 1
+          ? 'Lanjut ke Materi Berikutnya'
+          : 'Lanjut ke Latihan Soal';
+    }
+
+    function editTeacher() {
+      const box = document.createElement('div');
+      box.className = 'fixed inset-0 bg-[#3E2723]/60 flex items-center justify-center p-4 z-50';
+      box.innerHTML = `
+        <div class="desert-card rounded-3xl p-6 max-w-md w-full">
+          <h3 class="text-lg font-bold text-[#3E2723] mb-4">Ubah Identitas Pengajar</h3>
+          <label class="block text-xs font-semibold text-[#5D4037] mb-1">Nama Pengajar / Pembuat</label>
+          <input id="editGuruNama" value="${teacherProfile.nama}" class="w-full px-4 py-2.5 rounded-xl border-2 border-[#D4A373] bg-[#FAF3E0] mb-3" placeholder="Nama Pengajar" />
+          <label class="block text-xs font-semibold text-[#5D4037] mb-1">Asal Sekolah / Instansi</label>
+          <input id="editGuruSekolah" value="${teacherProfile.sekolah}" class="w-full px-4 py-2.5 rounded-xl border-2 border-[#D4A373] bg-[#FAF3E0] mb-3" placeholder="Nama Sekolah" />
+          <label class="block text-xs font-semibold text-[#5D4037] mb-1">Mata Pelajaran</label>
+          <input id="editGuruMapel" value="${teacherProfile.mapel}" class="w-full px-4 py-2.5 rounded-xl border-2 border-[#D4A373] bg-[#FAF3E0] mb-3" placeholder="Mata Pelajaran" />
+          <label class="block text-xs font-semibold text-[#5D4037] mb-1">Jenjang / Kelas</label>
+          <input id="editGuruKelas" value="${teacherProfile.kelas}" class="w-full px-4 py-2.5 rounded-xl border-2 border-[#D4A373] bg-[#FAF3E0] mb-4" placeholder="Contoh: Kelas VIII / Semester Genap" />
+          <div class="flex gap-2 justify-end">
+            <button id="cancelEditGuru" class="px-4 py-2 rounded-xl bg-[#F5E6C8] font-semibold cursor-pointer">Batal</button>
+            <button id="saveEditGuru" class="btn-desert px-5 py-2 rounded-xl font-bold cursor-pointer">Simpan</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(box);
+      box.querySelector('#cancelEditGuru').onclick = () => box.remove();
+      box.querySelector('#saveEditGuru').onclick = () => {
+        teacherProfile.nama = box.querySelector('#editGuruNama').value.trim() || teacherProfile.nama;
+        teacherProfile.sekolah = box.querySelector('#editGuruSekolah').value.trim() || teacherProfile.sekolah;
+        teacherProfile.mapel = box.querySelector('#editGuruMapel').value.trim() || teacherProfile.mapel;
+        teacherProfile.kelas = box.querySelector('#editGuruKelas').value.trim() || teacherProfile.kelas;
+        localStorage.setItem('abb_guru_nama', teacherProfile.nama);
+        localStorage.setItem('abb_guru_sekolah', teacherProfile.sekolah);
+        localStorage.setItem('abb_guru_mapel', teacherProfile.mapel);
+        localStorage.setItem('abb_guru_kelas', teacherProfile.kelas);
+        box.remove();
+        renderMateri();
+      };
+    }
+
+    function nextMateri() {
+      if (currentMateriIdx < MATERI_PAGES.length - 1) {
+        currentMateriIdx++;
+        renderMateri();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        document.getElementById('screenMateri').classList.add('hidden');
+        document.getElementById('screenStudent').classList.remove('hidden');
+      }
+    }
+
+    function restartToMateri() {
+      document.getElementById('screenResult').classList.add('hidden');
+      currentMateriIdx = 0;
+      renderMateri();
+      document.getElementById('screenMateri').classList.remove('hidden');
+    }
+
+    function restartToStudent() {
+      document.getElementById('screenResult').classList.add('hidden');
+      document.getElementById('screenStudent').classList.remove('hidden');
+    }
+
+    // ==================== STATE GAME ====================
+    let student = { nama: '', kelas: '', absen: '' };
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    let cw = window.innerWidth;
+    let ch = window.innerHeight;
+
+    const MAX_Z = 115;
+    let gameRunning = false;
+    let isPaused = false;
+    let inQuiz = false;
+    let lastTime = 0;
+
+    let targetLane = 1;
+    let visualLane = 1;
+    let speed = 58;
+    let roadOffset = 0;
+    let runCycle = 0;
+    let stumbleTimer = 0;
+    let shakeTimer = 0;
+    let camelDist = 1.0; // 1.0 aman, 0.0 sangat dekat
+    let spawnCooldown = 1.2;
+    let portalCooldown = 7.5;
+    let entities = [];
+
+    let quizOrder = [];
+    let quizCursor = 0;
+    let quizCorrect = 0;
+    let quizWrong = 0;
+    let autoResumeTimer = null;
+
+    // Web Audio API (tanpa URL eksternal)
+    let audioCtx = null;
+    let isMuted = false;
+    function playTone(freq, dur, type = 'sine', vol = 0.08) {
+      if (isMuted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.value = vol;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.stop(audioCtx.currentTime + dur);
+      } catch (err) {}
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('btnMute').textContent = isMuted ? '🔇' : '🔊';
+    }
+
+    function togglePause() {
+      if (inQuiz || !gameRunning) return;
+      isPaused = !isPaused;
+      document.getElementById('pauseOverlay').classList.toggle('hidden', !isPaused);
+      document.getElementById('btnPause').textContent = isPaused ? '▶' : '⏸';
+    }
+
+    function resizeCanvas() {
+      cw = window.innerWidth;
+      ch = window.innerHeight;
+      canvas.width = cw;
+      canvas.height = ch;
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function startGame(e) {
+      e.preventDefault();
+      student.nama = document.getElementById('inputNama').value.trim();
+      student.kelas = document.getElementById('inputKelas').value.trim();
+      student.absen = document.getElementById('inputAbsen').value.trim();
+
+      document.getElementById('screenStudent').classList.add('hidden');
+      document.getElementById('screenGame').classList.remove('hidden');
+      resizeCanvas();
+
+      // Acak urutan soal
+      quizOrder = [...Array(QUIZ_BANK.length).keys()].sort(() => Math.random() - 0.5);
+      quizCursor = 0;
+      quizCorrect = 0;
+      quizWrong = 0;
+
+      targetLane = 1;
+      visualLane = 1;
+      speed = 58;
+      entities = [];
+      camelDist = 1.0;
+      stumbleTimer = 0;
+      shakeTimer = 0;
+      spawnCooldown = 1.05;
+      portalCooldown = 6.5;
+      isPaused = false;
+      inQuiz = false;
+      gameRunning = true;
+
+      document.getElementById('pauseOverlay').classList.add('hidden');
+      document.getElementById('quizModal').classList.add('hidden');
+      updateHUD();
+
+      lastTime = performance.now();
+      requestAnimationFrame(gameLoop);
+    }
+
+    function updateHUD() {
+      const done = quizCorrect + quizWrong;
+      document.getElementById('hudSoal').textContent = `${done} / ${QUIZ_BANK.length}`;
+      const elUnta = document.getElementById('hudUnta');
+      if (camelDist > 0.65) {
+        elUnta.textContent = 'Aman';
+        elUnta.className = 'text-sm sm:text-base font-extrabold text-emerald-700';
+      } else if (camelDist > 0.35) {
+        elUnta.textContent = 'Waspada';
+        elUnta.className = 'text-sm sm:text-base font-extrabold text-amber-700';
+      } else {
+        elUnta.textContent = 'Dekat!';
+        elUnta.className = 'text-sm sm:text-base font-extrabold text-rose-700';
+      }
+    }
+
+    // ==================== KONTROL KEYBOARD & SWIPE (KIRI/KANAN SAJA) ====================
+    function moveLeft() {
+      if (!gameRunning || isPaused || inQuiz) return;
+      if (targetLane > 0) {
+        targetLane--;
+        playTone(320, 0.08, 'triangle', 0.06);
+      }
+    }
+    function moveRight() {
+      if (!gameRunning || isPaused || inQuiz) return;
+      if (targetLane < 2) {
+        targetLane++;
+        playTone(360, 0.08, 'triangle', 0.06);
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveLeft();
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveRight();
+    });
+
+    let touchStartX = 0;
+    canvas.addEventListener('touchstart', (e) => {
+      touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    canvas.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 32) {
+        if (dx < 0) moveLeft();
+        else moveRight();
+      }
+    }, { passive: true });
+
+    // ==================== PROYEKSI PERSPEKTIF ====================
+    function project(laneFloat, z) {
+      const horizonY = ch * 0.30;
+      const groundY = ch * 0.90;
+      const t = Math.max(0.02, 1 - z / MAX_Z);
+      const p = Math.pow(t, 2.05);
+      const y = horizonY + (groundY - horizonY) * p;
+      const totalRoadW = Math.min(cw * 0.88, 560) * (0.14 + 0.86 * p);
+      const laneW = totalRoadW / 3;
+      const x = cw / 2 + (laneFloat - 1) * laneW;
+      return { x, y, laneW, p };
+    }
+
+    // ==================== SPAWN RINTANGAN & 1 GERBANG BESAR ====================
+    function spawnWave() {
+      const remaining = QUIZ_BANK.length - (quizCorrect + quizWrong);
+      if (remaining > 0 && portalCooldown <= 0 && !entities.some(e => e.type === 'portal')) {
+        // Munculkan 1 Gerbang Besar yang membentang menutupi seluruh 3 jalur
+        entities.push({ type: 'portal', lane: 1, z: MAX_Z, hit: false });
+        portalCooldown = 9.5 + Math.random() * 2.5;
+        return;
+      }
+
+      const types = ['rock', 'block', 'pillar', 'crate', 'pot'];
+      const chosenLane = Math.floor(Math.random() * 3);
+      const chosenType = types[Math.floor(Math.random() * types.length)];
+      entities.push({ type: chosenType, lane: chosenLane, z: MAX_Z, hit: false });
+
+      if (Math.random() < 0.52) {
+        const otherLanes = [0, 1, 2].filter(l => l !== chosenLane);
+        const secondLane = otherLanes[Math.floor(Math.random() * otherLanes.length)];
+        entities.push({ type: types[Math.floor(Math.random() * types.length)], lane: secondLane, z: MAX_Z, hit: false });
+      }
+    }
+
+    // ==================== KUIS ====================
+    function openQuiz() {
+      inQuiz = true;
+      const idx = quizOrder[quizCursor++];
+      const item = QUIZ_BANK[idx];
+      const num = quizCorrect + quizWrong + 1;
+
+      document.getElementById('quizBadge').textContent = `Soal ${num} dari ${QUIZ_BANK.length}`;
+      document.getElementById('quizQuestion').textContent = item.q;
+      document.getElementById('quizFeedback').classList.add('hidden');
+      document.getElementById('btnQuizNext').classList.add('hidden');
+
+      const optsEl = document.getElementById('quizOptions');
+      optsEl.innerHTML = '';
+      item.opts.forEach((optText, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left px-4 py-3.5 rounded-2xl border-2 border-[#D4A373] bg-[#FAF3E0] hover:bg-[#F5E6C8] text-[#3E2723] font-semibold transition cursor-pointer';
+        btn.innerHTML = `<span class="inline-block w-7 font-extrabold text-[#B85D3B]">${String.fromCharCode(65 + i)}.</span> ${optText}`;
+        btn.onclick = () => answerQuiz(i, item, btn);
+        optsEl.appendChild(btn);
+      });
+
+      document.getElementById('quizModal').classList.remove('hidden');
+      playTone(520, 0.14, 'triangle', 0.08);
+    }
+
+    function answerQuiz(chosenIdx, item, clickedBtn) {
+      const buttons = document.querySelectorAll('#quizOptions button');
+      buttons.forEach(b => b.disabled = true);
+
+      const fb = document.getElementById('quizFeedback');
+      fb.classList.remove('hidden');
+
+      if (chosenIdx === item.ans) {
+        quizCorrect++;
+        camelDist = Math.min(1.0, camelDist + 0.25);
+        clickedBtn.className = 'w-full text-left px-4 py-3.5 rounded-2xl border-2 border-emerald-600 bg-emerald-100 text-emerald-900 font-bold';
+        fb.className = 'mt-5 rounded-2xl p-4 text-sm bg-emerald-50 border border-emerald-300 text-emerald-900';
+        fb.innerHTML = `<strong>Benar!</strong> ${item.exp}`;
+        playTone(660, 0.18, 'sine', 0.09);
+        updateHUD();
+
+        // Jawaban benar langsung lanjut otomatis
+        if (autoResumeTimer) clearTimeout(autoResumeTimer);
+        autoResumeTimer = setTimeout(() => {
+          closeQuizAndResume();
+        }, 850);
+      } else {
+        quizWrong++;
+        camelDist = Math.max(0.08, camelDist - 0.18);
+        clickedBtn.className = 'w-full text-left px-4 py-3.5 rounded-2xl border-2 border-rose-600 bg-rose-100 text-rose-900 font-bold';
+        buttons[item.ans].className = 'w-full text-left px-4 py-3.5 rounded-2xl border-2 border-emerald-600 bg-emerald-100 text-emerald-900 font-bold';
+        fb.className = 'mt-5 rounded-2xl p-4 text-sm bg-rose-50 border border-rose-300 text-rose-900';
+        fb.innerHTML = `<strong>Kurang tepat.</strong> ${item.exp}`;
+        playTone(210, 0.22, 'sawtooth', 0.07);
+        updateHUD();
+
+        // Jawaban salah baru memunculkan tombol panah lanjut
+        const isLast = (quizCorrect + quizWrong) >= QUIZ_BANK.length;
+        document.getElementById('btnQuizNextText').textContent = isLast ? 'Lihat Nilai Akhir!' : 'Lanjut Berlari!';
+        document.getElementById('btnQuizNext').classList.remove('hidden');
+      }
+    }
+
+    function closeQuizAndResume() {
+      if (autoResumeTimer) {
+        clearTimeout(autoResumeTimer);
+        autoResumeTimer = null;
+      }
+      document.getElementById('quizModal').classList.add('hidden');
+      inQuiz = false;
+
+      if ((quizCorrect + quizWrong) >= QUIZ_BANK.length) {
+        finishGame();
+      } else {
+        lastTime = performance.now();
+      }
+    }
+
+    // ==================== HASIL AKHIR & REKAP ====================
+    function finishGame() {
+      gameRunning = false;
+      const score = Math.round((quizCorrect / QUIZ_BANK.length) * 100);
+
+      document.getElementById('screenGame').classList.add('hidden');
+      document.getElementById('screenResult').classList.remove('hidden');
+
+      document.getElementById('resNama').textContent = student.nama;
+      document.getElementById('resKelas').textContent = student.kelas;
+      document.getElementById('resAbsen').textContent = student.absen;
+      document.getElementById('resGuru').textContent = teacherProfile.nama;
+      document.getElementById('resSekolah').textContent = teacherProfile.sekolah;
+      document.getElementById('resScore').textContent = score;
+      document.getElementById('resBenar').textContent = quizCorrect;
+      document.getElementById('resSalah').textContent = quizWrong;
+
+      let pred = 'Perlu Belajar Lagi';
+      if (score >= 90) pred = 'Sangat Baik (Istimewa)';
+      else if (score >= 75) pred = 'Baik (Tuntas)';
+      else if (score >= 60) pred = 'Cukup';
+      document.getElementById('resPredikat').textContent = pred;
+
+      // Simpan rekap ke localStorage
+      const records = JSON.parse(localStorage.getItem('abb_rekap_nilai') || '[]');
+      records.push({
+        nama: student.nama,
+        kelas: student.kelas,
+        absen: student.absen,
+        nilai: score
+      });
+      localStorage.setItem('abb_rekap_nilai', JSON.stringify(records));
+
+      const tbody = document.getElementById('rekapTableBody');
+      tbody.innerHTML = records.map((r, i) => `
+        <tr>
+          <td class="px-4 py-2">${i + 1}</td>
+          <td class="px-4 py-2 font-semibold">${r.nama}</td>
+          <td class="px-4 py-2">${r.kelas}</td>
+          <td class="px-4 py-2">${r.absen}</td>
+          <td class="px-4 py-2 text-center font-bold text-[#B85D3B]">${r.nilai}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== LOOP UPDATE & RENDER ====================
+    function gameLoop(now) {
+      if (!gameRunning) return;
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (!isPaused && !inQuiz) {
+        update(dt);
+      }
+      render();
+      requestAnimationFrame(gameLoop);
+    }
+
+    function update(dt) {
+      visualLane += (targetLane - visualLane) * Math.min(1, dt * 16);
+      const effSpeed = stumbleTimer > 0 ? speed * 0.58 : speed;
+      roadOffset = (roadOffset + effSpeed * dt * 2.4) % 60;
+      runCycle += dt * (stumbleTimer > 0 ? 8.5 : 16.5);
+
+      if (stumbleTimer > 0) stumbleTimer -= dt;
+      if (shakeTimer > 0) shakeTimer -= dt;
+      camelDist = Math.min(1.0, camelDist + dt * 0.05);
+
+      spawnCooldown -= dt;
+      portalCooldown -= dt;
+      if (spawnCooldown <= 0) {
+        spawnWave();
+        spawnCooldown = Math.max(0.62, 1.08 - (quizCorrect + quizWrong) * 0.025);
+      }
+
+      for (const e of entities) {
+        e.z -= effSpeed * dt;
+        if (!e.hit && e.z < 12 && e.z > 2) {
+          if (e.type === 'portal') {
+            e.hit = true;
+            openQuiz();
+          } else if (Math.abs(e.lane - visualLane) < 0.45) {
+            e.hit = true;
+            stumbleTimer = 0.65;
+            shakeTimer = 0.35;
+            camelDist = Math.max(0.06, camelDist - 0.34);
+            playTone(150, 0.25, 'sawtooth', 0.1);
+            updateHUD();
+          }
+        }
+      }
+      entities = entities.filter(e => e.z > -8 && !(e.type === 'portal' && e.hit && e.z < 4));
+      updateHUD();
+    }
+
+    function render() {
+      ctx.save();
+      if (shakeTimer > 0) {
+        ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 8);
+      }
+
+      // Langit gurun pasir siang yang hangat
+      const sky = ctx.createLinearGradient(0, 0, 0, ch * 0.34);
+      sky.addColorStop(0, '#E8C382');
+      sky.addColorStop(0.65, '#F5E1B8');
+      sky.addColorStop(1, '#FAF3E0');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, cw, ch * 0.36);
+
+      // Matahari hangat
+      ctx.fillStyle = 'rgba(255, 241, 184, 0.9)';
+      ctx.beginPath();
+      ctx.arc(cw * 0.78, ch * 0.14, Math.min(cw, ch) * 0.065, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bukit pasir jauh
+      ctx.fillStyle = '#E0B97C';
+      ctx.beginPath();
+      ctx.moveTo(0, ch * 0.32);
+      ctx.quadraticCurveTo(cw * 0.25, ch * 0.23, cw * 0.55, ch * 0.30);
+      ctx.quadraticCurveTo(cw * 0.82, ch * 0.24, cw, ch * 0.31);
+      ctx.lineTo(cw, ch);
+      ctx.lineTo(0, ch);
+      ctx.closePath();
+      ctx.fill();
+
+      // Siluet kubah & menara Baghdad
+      ctx.fillStyle = '#C99661';
+      const baseSilY = ch * 0.30;
+      ctx.beginPath();
+      ctx.arc(cw * 0.42, baseSilY, 26, Math.PI, 0);
+      ctx.arc(cw * 0.56, baseSilY + 2, 18, Math.PI, 0);
+      ctx.fillRect(cw * 0.34, baseSilY - 38, 8, 40);
+      ctx.fillRect(cw * 0.63, baseSilY - 32, 7, 34);
+      ctx.fill();
+
+      // Hamparan pasir utama
+      const sand = ctx.createLinearGradient(0, ch * 0.30, 0, ch);
+      sand.addColorStop(0, '#DFBE8C');
+      sand.addColorStop(1, '#CFA065');
+      ctx.fillStyle = sand;
+      ctx.fillRect(0, ch * 0.30, cw, ch * 0.70);
+
+      // Jalan 3 jalur
+      const topL = project(-0.5, MAX_Z);
+      const topR = project(2.5, MAX_Z);
+      const botL = project(-0.5, 0);
+      const botR = project(2.5, 0);
+      ctx.fillStyle = '#B98752';
+      ctx.beginPath();
+      ctx.moveTo(topL.x, topL.y);
+      ctx.lineTo(topR.x, topR.y);
+      ctx.lineTo(botR.x, botR.y);
+      ctx.lineTo(botL.x, botL.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Garis pembatas jalur
+      ctx.strokeStyle = 'rgba(250, 243, 224, 0.55)';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([18, 18]);
+      ctx.lineDashOffset = -roadOffset;
+      [0.5, 1.5].forEach(laneEdge => {
+        const a = project(laneEdge, MAX_Z);
+        const b = project(laneEdge, 0);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      // Urutkan rintangan & gerbang dari jauh ke dekat
+      const sorted = [...entities].sort((a, b) => b.z - a.z);
+      for (const e of sorted) drawEntity(e);
+
+      // Pelari & Unta pengejar
+      drawPlayer();
+      drawCamelBackView();
+
+      ctx.restore();
+    }
+
+    function drawEntity(e) {
+      if (e.type === 'portal') {
+        const pL = project(-0.5, e.z);
+        const pR = project(2.5, e.z);
+        const roadW = pR.x - pL.x;
+        const sc = pL.laneW / 110;
+        const midX = (pL.x + pR.x) / 2;
+        const baseY = pL.y;
+        const archH = Math.max(58, 128 * sc);
+        const pillarW = Math.max(10, 22 * sc);
+        const doorW = Math.max(36, roadW * 0.88);
+        const halfW = doorW / 2;
+
+        // Efek pintu gerbang besar membuka saat pelari semakin dekat
+        const openProgress = Math.max(0, Math.min(1, (42 - e.z) / 24));
+        const leafW = halfW * (1 - openProgress * 0.78);
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(62, 39, 35, 0.22)';
+        ctx.beginPath();
+        ctx.ellipse(midX, baseY + 4, halfW + pillarW, Math.max(6, 12 * sc), 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Tiang kiri & kanan gerbang
+        ctx.fillStyle = '#C89B6E';
+        ctx.strokeStyle = '#6D4C41';
+        ctx.lineWidth = Math.max(1.2, 2.4 * sc);
+        ctx.fillRect(midX - halfW - pillarW, baseY - archH, pillarW, archH);
+        ctx.strokeRect(midX - halfW - pillarW, baseY - archH, pillarW, archH);
+        ctx.fillRect(midX + halfW, baseY - archH, pillarW, archH);
+        ctx.strokeRect(midX + halfW, baseY - archH, pillarW, archH);
+
+        // Balok lengkung atas gerbang
+        const beamH = Math.max(12, 24 * sc);
+        ctx.fillStyle = '#B85D3B';
+        ctx.beginPath();
+        ctx.roundRect(midX - halfW - pillarW - 6 * sc, baseY - archH - beamH, (halfW + pillarW + 6 * sc) * 2, beamH + 4 * sc, Math.max(4, 10 * sc));
+        ctx.fill();
+        ctx.stroke();
+
+        // Kubah kecil emas
+        ctx.fillStyle = '#D4A373';
+        ctx.beginPath();
+        ctx.arc(midX, baseY - archH - beamH, Math.max(10, 22 * sc), Math.PI, 0);
+        ctx.fill();
+        ctx.stroke();
+
+        // Cahaya hangat dari dalam gerbang
+        ctx.fillStyle = '#FFF3C4';
+        ctx.fillRect(midX - halfW, baseY - archH, doorW, archH);
+
+        // Daun pintu kayu besar kiri & kanan
+        ctx.fillStyle = '#6B3F22';
+        ctx.strokeStyle = '#3E2723';
+        ctx.lineWidth = Math.max(1, 2.2 * sc);
+        ctx.fillRect(midX - halfW, baseY - archH, leafW, archH);
+        ctx.strokeRect(midX - halfW, baseY - archH, leafW, archH);
+        ctx.fillRect(midX + halfW - leafW, baseY - archH, leafW, archH);
+        ctx.strokeRect(midX + halfW - leafW, baseY - archH, leafW, archH);
+
+        // Gagang emas
+        if (sc > 0.2 && openProgress < 0.85) {
+          ctx.fillStyle = '#E6B86A';
+          const knobR = Math.max(1.8, 3.8 * sc);
+          ctx.beginPath();
+          ctx.arc(midX - halfW + leafW - 7 * sc, baseY - archH * 0.44, knobR, 0, Math.PI * 2);
+          ctx.arc(midX + halfW - leafW + 7 * sc, baseY - archH * 0.44, knobR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Lentera hangat
+        if (sc > 0.25) {
+          ctx.fillStyle = '#FFE082';
+          ctx.beginPath();
+          ctx.arc(midX - halfW - pillarW * 0.5, baseY - archH * 0.72, Math.max(3, 6 * sc), 0, Math.PI * 2);
+          ctx.arc(midX + halfW + pillarW * 0.5, baseY - archH * 0.72, Math.max(3, 6 * sc), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+        return;
+      }
+
+      const p = project(e.lane, e.z);
+      const sc = p.laneW / 110;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.scale(sc, sc);
+
+      if (e.type === 'rock') {
+        ctx.fillStyle = 'rgba(30,15,10,0.38)';
+        ctx.beginPath(); ctx.ellipse(0, 5, 30, 9, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#6D544A';
+        ctx.strokeStyle = '#2B1B17';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-26, 2);
+        ctx.lineTo(-18, -28);
+        ctx.lineTo(4, -36);
+        ctx.lineTo(24, -20);
+        ctx.lineTo(28, 2);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (e.type === 'block') {
+        ctx.fillStyle = 'rgba(30,15,10,0.38)';
+        ctx.beginPath(); ctx.ellipse(0, 5, 32, 9, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#A83F2B';
+        ctx.strokeStyle = '#2B1B17';
+        ctx.lineWidth = 3;
+        ctx.fillRect(-26, -34, 52, 36);
+        ctx.strokeRect(-26, -34, 52, 36);
+        ctx.strokeStyle = '#FAF3E0';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-26, -16); ctx.lineTo(26, -16); ctx.stroke();
+      } else if (e.type === 'crate') {
+        ctx.fillStyle = 'rgba(30,15,10,0.38)';
+        ctx.beginPath(); ctx.ellipse(0, 5, 30, 9, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#5C3A21';
+        ctx.strokeStyle = '#24140B';
+        ctx.lineWidth = 3;
+        ctx.fillRect(-24, -38, 48, 40);
+        ctx.strokeRect(-24, -38, 48, 40);
+        ctx.strokeStyle = '#D4A373';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-24, -38); ctx.lineTo(24, 2);
+        ctx.moveTo(24, -38); ctx.lineTo(-24, 2);
+        ctx.stroke();
+      } else if (e.type === 'pot') {
+        ctx.fillStyle = 'rgba(30,15,10,0.38)';
+        ctx.beginPath(); ctx.ellipse(0, 5, 22, 8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#9E4728';
+        ctx.strokeStyle = '#2B1B17';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(0, -18, 18, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#D4A373';
+        ctx.fillRect(-11, -44, 22, 7);
+        ctx.strokeRect(-11, -44, 22, 7);
+      } else {
+        ctx.fillStyle = 'rgba(30,15,10,0.38)';
+        ctx.beginPath(); ctx.ellipse(0, 5, 20, 8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#4A3728';
+        ctx.strokeStyle = '#1E140E';
+        ctx.lineWidth = 3;
+        ctx.fillRect(-10, -52, 20, 54);
+        ctx.strokeRect(-10, -52, 20, 54);
+        ctx.fillStyle = '#D95338';
+        ctx.fillRect(-16, -58, 32, 9);
+        ctx.strokeRect(-16, -58, 32, 9);
+      }
+
+      ctx.restore();
+    }
+
+    // ==================== PELARI (TAMPAK BELAKANG) ====================
+    function drawPlayer() {
+      const p = project(visualLane, 11);
+      const bob = Math.abs(Math.sin(runCycle)) * 4;
+      const swing = Math.sin(runCycle) * 10;
+      const sc = Math.min(1.08, Math.max(0.75, cw / 560));
+
+      ctx.save();
+      ctx.translate(p.x, p.y - bob);
+      ctx.scale(sc, sc);
+
+      // Bayangan
+      ctx.fillStyle = 'rgba(62,39,35,0.26)';
+      ctx.beginPath(); ctx.ellipse(0, bob + 4, 20, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Kaki berlari
+      ctx.strokeStyle = '#4E342E';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-6, -24); ctx.lineTo(-8, -4 + swing * 0.6);
+      ctx.moveTo(6, -24);  ctx.lineTo(8, -4 - swing * 0.6);
+      ctx.stroke();
+
+      // Lengan mengayun
+      ctx.strokeStyle = '#E0AC69';
+      ctx.lineWidth = 6.5;
+      ctx.beginPath();
+      ctx.moveTo(-14, -52); ctx.lineTo(-19, -30 - swing * 0.7);
+      ctx.moveTo(14, -52);  ctx.lineTo(19, -30 + swing * 0.7);
+      ctx.stroke();
+
+      // Baju / jubah pelajar
+      ctx.fillStyle = '#2B5B84';
+      ctx.beginPath();
+      ctx.roundRect(-14, -58, 28, 36, 8);
+      ctx.fill();
+      ctx.fillStyle = '#D4A373';
+      ctx.fillRect(-14, -34, 28, 5);
+
+      // Leher & Kepala + Rambut
+      ctx.fillStyle = '#E0AC69';
+      ctx.fillRect(-4, -64, 8, 8);
+      ctx.fillStyle = '#3E2723';
+      ctx.beginPath();
+      ctx.arc(0, -72, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // ==================== UNTA PENGEJAR (TAMPAK BELAKANG LEBIH REALISTIS) ====================
+    function drawCamelBackView() {
+      const targetX = project(visualLane, 4).x;
+      const camelY = ch * 0.96 - (1 - camelDist) * (ch * 0.18);
+      const bob = Math.abs(Math.sin(runCycle * 1.15)) * 5.5;
+      const leg = Math.sin(runCycle * 1.15) * 10;
+      const closeBoost = 1 + (1 - camelDist) * 0.35;
+      const sc = Math.min(1.12, Math.max(0.75, cw / 540)) * closeBoost;
+      ctx.save();
+      ctx.translate(targetX, camelY - bob);
+      ctx.scale(sc, sc);
+
+      // Bayangan di pasir
+      ctx.fillStyle = 'rgba(62,39,35,0.28)';
+      ctx.beginPath(); ctx.ellipse(0, bob + 6, 46, 12, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Kaki depan
+      ctx.strokeStyle = '#8C582B';
+      ctx.lineWidth = 8.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-17, -26); ctx.lineTo(-19 - leg * 0.25, -4 - leg * 0.25);
+      ctx.moveTo(17, -26);  ctx.lineTo(19 + leg * 0.25, -4 + leg * 0.25);
+      ctx.stroke();
+
+      // Leher melengkung anggun ke arah pelari
+      ctx.fillStyle = '#B87635';
+      ctx.beginPath();
+      ctx.moveTo(-10, -54);
+      ctx.quadraticCurveTo(-13, -78, -8, -104);
+      ctx.lineTo(8, -104);
+      ctx.quadraticCurveTo(13, -78, 10, -54);
+      ctx.closePath();
+      ctx.fill();
+
+      // Kepala unta lonjong + telinga
+      ctx.fillStyle = '#B07032';
+      ctx.beginPath();
+      ctx.ellipse(0, -108, 11, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(-11, -114, 5, 3, -0.55, 0, Math.PI * 2);
+      ctx.ellipse(11, -114, 5, 3, 0.55, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Punuk unta tinggi
+      ctx.fillStyle = '#C07D3A';
+      ctx.beginPath();
+      ctx.ellipse(0, -60, 17, 20, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Kaki belakang bersendi + telapak kaki lebar
+      ctx.strokeStyle = '#A66730';
+      ctx.lineWidth = 10.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-21, -24); ctx.lineTo(-24 - leg * 0.35, -10); ctx.lineTo(-22 - leg * 0.4, 5 + leg * 0.28);
+      ctx.moveTo(21, -24);  ctx.lineTo(24 + leg * 0.35, -10); ctx.lineTo(22 + leg * 0.4, 5 - leg * 0.28);
+      ctx.stroke();
+
+      ctx.fillStyle = '#6D4C41';
+      ctx.beginPath();
+      ctx.ellipse(-22 - leg * 0.4, 7 + leg * 0.28, 7.5, 4, 0, 0, Math.PI * 2);
+      ctx.ellipse(22 + leg * 0.4, 7 - leg * 0.28, 7.5, 4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tubuh belakang unta
+      ctx.fillStyle = '#CE8B45';
+      ctx.beginPath();
+      ctx.ellipse(0, -37, 33, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#9C5E26';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // Pelana kain permadani
+      ctx.fillStyle = '#B85D3B';
+      ctx.beginPath();
+      ctx.roundRect(-24, -64, 48, 22, 8);
+      ctx.fill();
+      ctx.fillStyle = '#F5E6C8';
+      ctx.fillRect(-20, -56, 40, 4);
+      ctx.fillStyle = '#D4A373';
+      ctx.fillRect(-20, -49, 40, 3);
+
+      // Tali pengikat pelana
+      ctx.strokeStyle = '#5D4037';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-22, -42); ctx.lineTo(-16, -20);
+      ctx.moveTo(22, -42);  ctx.lineTo(16, -20);
+      ctx.stroke();
+
+      // Ekor unta dengan jumbai
+      const tailX = Math.sin(runCycle * 1.4) * 9;
+      ctx.strokeStyle = '#6D4C41';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(0, -28);
+      ctx.quadraticCurveTo(tailX * 0.6, -12, tailX, 0);
+      ctx.stroke();
+      ctx.fillStyle = '#4E342E';
+      ctx.beginPath();
+      ctx.ellipse(tailX, 2, 4, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // Inisialisasi awal
+    window.onload = () => {
+      renderMateri();
+      const inputKelas = document.getElementById('inputKelas');
+      if (inputKelas) {
+        inputKelas.value = teacherProfile.kelas || 'VIII-A';
+      }
+    };
+  </script>
+</body>
+</html>
